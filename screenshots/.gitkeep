@@ -1,0 +1,5 @@
+# תיקייה זו מכילה צילומי מסך של הפריסה
+# יש לכלול כאן:
+# - pods.png - פלט של oc get pods
+# - openshift-ui.png - צילום מממשק OpenShift
+# - api-request.png - צילום של בקשת API מוצלחת

@@ -1,0 +1,62 @@
+# פקודות לבנייה ופריסה של האפליקציה ב-OpenShift
+
+# 1. התחברות ל-OpenShift
+oc login <openshift-cluster-url>
+
+# 2. יצירת פרויקט חדש
+oc new-project threat-analysis
+
+# 3. בניית Docker Image (יש לעדכן את <your-dockerhub-username>)
+docker build -t <your-dockerhub-username>/threat-api:v1 .
+
+# 4. התחברות ל-DockerHub (אם נדרש)
+docker login
+
+# 5. העלאת Image ל-DockerHub
+docker push <your-dockerhub-username>/threat-api:v1
+
+# 6. עדכון קובץ api-deployment.yaml עם שם ה-Image הנכון
+# יש לערוך את k8s/api-deployment.yaml ולהחליף <your-dockerhub-username> בשם האמיתי
+
+# אפשרות 1: פריסה בשלבים (מומלץ)
+# 7. פריסת MongoDB StatefulSet
+oc apply -f k8s/mongo-statefulset.yaml
+
+# 8. פריסת שירות MongoDB
+oc apply -f k8s/mongo-service.yaml
+
+# 9. המתנה עד שכל פודי MongoDB במצב Running
+oc wait --for=condition=ready pod -l app=mongo --timeout=300s
+
+# 10. פריסת Deployment של API
+oc apply -f k8s/api-deployment.yaml
+
+# 11. פריסת שירות API
+oc apply -f k8s/api-service.yaml
+
+# 12. פריסת Route של OpenShift
+oc apply -f k8s/api-route.yaml
+
+# אפשרות 2: פריסה מהירה של כל הקבצים יחד
+# שים לב: ה-API עלול לנסות להתחבר ל-MongoDB לפני שהוא מוכן
+# oc apply -f k8s/
+# oc wait --for=condition=ready pod -l app=mongo --timeout=300s
+
+# 13. בדיקת סטטוס הפודים
+oc get pods
+
+# 14. קבלת כתובת ה-Route
+oc get route threat-api-route
+
+# 15. קבלת כל המשאבים הפעילים
+oc get pods,svc,deploy,routes -n daniel5121-dev
+
+# 16. בדיקת בריאות ה-API
+curl http://$(oc get route threat-api-route -o jsonpath='{.spec.host}')/health
+
+# 17. בדיקת API עם קובץ CSV (דוגמה)
+curl -X POST http://$(oc get route threat-api-route -o jsonpath='{.spec.host}')/top-threats \
+  -F "file=@test_data.csv"
+
+# 18. מחיקה של כל המשאבים
+oc delete -f k8s

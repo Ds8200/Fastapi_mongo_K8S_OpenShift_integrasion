@@ -1,0 +1,16 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: threat-api-route
+  labels:
+    app: threat-api
+    tier: backend
+spec:
+  to:
+    kind: Service
+    name: threat-api-svc
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

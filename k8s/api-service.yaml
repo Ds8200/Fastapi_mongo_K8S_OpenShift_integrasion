@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: threat-api-svc
+  labels:
+    app: threat-api
+    tier: backend
+spec:
+  type: NodePort
+  ports:
+  - port: 8000
+    targetPort: 8000
+    nodePort: 30080
+    name: http
+  selector:
+    app: threat-api
+    tier: backend
