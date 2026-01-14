@@ -60,3 +60,6 @@ curl -X POST http://$(oc get route threat-api-route -o jsonpath='{.spec.host}')/
 
 # 18. מחיקה של כל המשאבים
 oc delete -f k8s
+
+oc delete all --all -n <namespace>
+
